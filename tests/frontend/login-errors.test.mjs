@@ -21,3 +21,9 @@ test('an account that cannot sign in is called inactive, whichever way the serve
   }
   assert.equal(mapPasskeyError(new Error('Authentication failed: User is not allowed to log in.')), inactive);
 });
+
+test('an expired sign-in says so instead of a generic failure', () => {
+  const message = 'That sign-in expired. Start again.';
+  assert.equal(mapCodeError(message), message);
+  assert.equal(mapCodeError(new Error(message)), message);
+});

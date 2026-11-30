@@ -17,6 +17,7 @@
                             link to the reset page on an instance that allows self-service reset
        login-error          server-side error block referenced by aria-describedby
        passkey-login-mount / email-code-login-mount   React roots
+       sign-in-help-link    the deployment's optional link under the card
 
      After a password is accepted on an instance that requires a code, this page
      shows only the code step: email-code-login-mount carries data-attempt-token and
@@ -234,6 +235,17 @@
                 </section>
             @endif
         </div>
+
+        @php
+            $signInHelp = isset($passwordChallenge) || ($reauthenticating ?? false)
+                ? null
+                : app(\BWH\AuthManager\Support\DeploymentBranding::class)->signInHelpLink();
+        @endphp
+        @if ($signInHelp !== null)
+            <p class="mt-4 text-center text-sm">
+                <a id="sign-in-help-link" href="{{ $signInHelp['url'] }}" class="text-muted-foreground hover:text-foreground underline">{{ $signInHelp['label'] }}</a>
+            </p>
+        @endif
     </main>
 @endsection
 

@@ -112,6 +112,32 @@ class DeploymentBrandingTest extends TestCase
         $this->get('/')->assertOk()->assertDontSee('<script>example</script>', false);
     }
 
+    public function test_the_sign_in_help_link_shows_only_from_trusted_complete_https_configuration(): void
+    {
+        $link = 'id="sign-in-help-link"';
+        $this->branding();
+        $this->get('/login')->assertOk()->assertDontSee($link, false);
+
+        config(['branding.sign_in_help_label' => 'Finish a <registration>', 'branding.sign_in_help_url' => 'https://app.example.test/start?step=2']);
+        $this->get('/login?sign_in_help_url=https://untrusted.example.test')->assertOk()
+            ->assertSee($link.' href="https://app.example.test/start?step=2"', false)
+            ->assertSee('Finish a &lt;registration&gt;', false)->assertDontSee('untrusted.example.test');
+
+        $branding = app(DeploymentBranding::class);
+        foreach (['http://app.example.test/start', '//app.example.test/start', '/start', 'javascript:alert(1)', 'https://user:secret@app.example.test/start', 'https://app.example.test/"onclick="x', 'https://app.example.test/a b', '', null] as $url) {
+            config(['branding.sign_in_help_url' => $url]);
+            $this->assertNull($branding->signInHelpLink());
+        }
+        config(['branding.sign_in_help_url' => 'https://app.example.test/start']);
+        foreach (['', '   ', null, str_repeat('x', 81)] as $label) {
+            config(['branding.sign_in_help_label' => $label]);
+            $this->assertNull($branding->signInHelpLink());
+        }
+
+        config(['branding.sign_in_help_label' => 'Finish a registration', 'branding.enabled' => false]);
+        $this->get('/login')->assertOk()->assertDontSee($link, false);
+    }
+
     public function test_recovery_mail_uses_deployment_name_and_https_local_logo_without_request_host(): void
     {
         $this->branding();

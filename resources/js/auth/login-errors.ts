@@ -2,6 +2,7 @@ import { isAbortError } from 'bwh-auth';
 
 const CONNECTION_MESSAGE = "We couldn't reach the server. Check your connection and try again.";
 const INACTIVE_MESSAGE = 'Your account is inactive. Please contact an administrator.';
+const SIGN_IN_EXPIRED_MESSAGE = 'That sign-in expired. Start again.';
 const SESSION_MESSAGE = 'Your session expired. Reload the page and try again.';
 
 function messageOf(error: unknown): string {
@@ -51,6 +52,7 @@ export function mapCodeError(error: unknown): string {
   const message = messageOf(error).toLowerCase();
   if (message.includes('too many sign-in code requests')) return 'Too many sign-in code requests. Please try again later.';
   if (message.includes('too many')) return CODE_LOCKED_MESSAGE;
+  if (message.includes('sign-in expired')) return SIGN_IN_EXPIRED_MESSAGE;
   if (message.includes('incorrect') || message.includes('invalid or expired') || message.includes('log in again')) {
     return "That code isn't correct or has expired. Check it and try again, or send a new code.";
   }

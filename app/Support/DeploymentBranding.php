@@ -37,6 +37,28 @@ final class DeploymentBranding
         return $path;
     }
 
+    /**
+     * The deployment's link for people who reached sign-in but need another way in. Shown only
+     * with a short plain label and an absolute HTTPS address that carries no credentials.
+     *
+     * @return array{label: string, url: string}|null
+     */
+    public function signInHelpLink(): ?array
+    {
+        $label = config('branding.sign_in_help_label');
+        $url = config('branding.sign_in_help_url');
+        $label = is_string($label) ? trim($label) : '';
+        $parts = is_string($url) ? parse_url($url) : false;
+        if (! $this->enabled() || $label === '' || mb_strlen($label) > 80 || ! is_string($url)
+            || preg_match('/[\x00-\x20\x7f"\'<>\\\\]/', $url) === 1
+            || ! is_array($parts) || ($parts['scheme'] ?? '') !== 'https' || empty($parts['host'])
+            || isset($parts['user']) || isset($parts['pass'])) {
+            return null;
+        }
+
+        return ['label' => $label, 'url' => $url];
+    }
+
     public function emailLogo(): ?string
     {
         $path = $this->asset('logo_light');
